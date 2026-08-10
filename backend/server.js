@@ -379,7 +379,7 @@ app.post('/api/generate-json-stream', async (req, res) => {
     };
 
     try {
-        const { prompt, slideCount, tone, baseUrl, model, useRag, useWebRag, theme, density, includeImages, referenceImage, temperature, contentType, language, slideSize, graphicStyle, graphicCount, graphicQuality, pasteMode, importType, importUrl } = req.body;
+        const { prompt, slideCount, tone, baseUrl, model, useRag, useWebRag, theme, density, includeImages, referenceImage, temperature, contentType, language, slideSize, graphicStyle, graphicCount, graphicQuality, pasteMode, importType, importUrl, contentConfig } = req.body;
         
         if (!prompt || !tone) {
             sendEvent('error', { error: "Missing required parameters" });
