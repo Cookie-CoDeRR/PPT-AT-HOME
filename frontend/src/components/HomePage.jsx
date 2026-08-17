@@ -257,7 +257,7 @@ export default function HomePage({ onCreateNew, onSelectMode, onShowHistory, onO
       {/* ── Secondary sidebar ─────────────────────────────────────────────── */}
       <div className={`flex flex-col w-52 flex-shrink-0 border-r ${panelBg}`}>
         {/* Conditionally render secondary sidebar based on activeNav */}
-        {activeNav === 'home' && (
+        {(activeNav === 'home' || activeNav === 'shared') && (
           <>
             {/* Workspace */}
             <div className={`px-3 py-3 border-b ${divider}`}>
@@ -272,18 +272,20 @@ export default function HomePage({ onCreateNew, onSelectMode, onShowHistory, onO
             <div className={`px-2 py-2 space-y-0.5 border-b ${divider}`}>
               <p className={`text-[10px] font-bold uppercase tracking-widest px-2 mb-1 ${mutedTxt}`}>Gammas</p>
               {[
-                { icon: Layers,  label: 'Gammas', onClick: () => setActiveNav('home') },
-                { icon: Search,  label: 'Search ⌘+K', onClick: () => setSearchModalOpen(true) },
-                { icon: Users,   label: 'Shared with you', onClick: () => setActiveNav('shared') },
-                { icon: Globe,   label: 'Sites' },
-                { icon: Code2,   label: 'API Generated' },
+                { id: 'home',   icon: Layers,  label: 'Gammas', onClick: () => setActiveNav('home') },
+                { id: 'search', icon: Search,  label: 'Search ⌘+K', onClick: () => setSearchModalOpen(true) },
+                { id: 'shared', icon: Users,   label: 'Shared with you', onClick: () => setActiveNav('shared') },
+                { id: 'sites',  icon: Globe,   label: 'Sites' },
+                { id: 'api',    icon: Code2,   label: 'API Generated' },
               ].map(item => {
                 const Icon = item.icon;
+                const isActive = activeNav === item.id;
+                const activeStyle = darkMode ? 'bg-white/10 text-white font-medium' : 'bg-[#e7f0ff] text-[#194b9e] font-semibold';
                 return (
                   <button 
                     key={item.label} 
                     onClick={item.onClick}
-                    className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs transition-colors ${sideLink}`}
+                    className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs transition-colors ${isActive ? activeStyle : sideLink}`}
                   >
                     <Icon className="w-3.5 h-3.5" />
                     {item.label}
