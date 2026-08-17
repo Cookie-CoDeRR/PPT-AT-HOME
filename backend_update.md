@@ -129,3 +129,29 @@ The workspace name and initials are dynamic and depend on the currently logged-i
   "settingsUrl": "/settings/workspace"
 }
 ```
+
+## 6. Settings & Workspace Updates
+
+The new "Settings" page allows the user to view and edit their basic workspace information. When the user edits their workspace logo or name on this page, the frontend will send an update request.
+
+### A. Update Workspace Info
+**Endpoint:** `PUT /api/workspace`
+**Purpose:** Updates the workspace name and/or logo.
+
+**Payload:**
+```json
+{
+  "name": "New Team Name",
+  "logoUrl": "https://example.com/new-logo.png"
+}
+```
+
+**Response (200 OK):**
+```json
+{
+  "id": "workspace_123",
+  "name": "New Team Name",
+  "initials": "NT",
+  "status": "success"
+}
+```

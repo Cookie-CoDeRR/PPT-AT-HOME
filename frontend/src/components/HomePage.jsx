@@ -11,6 +11,7 @@ import MediaLibrary from './MediaLibrary';
 import SearchModal from './SearchModal';
 import NewGammaModal from './NewGammaModal';
 import SlideRenderer from './SlideRenderer';
+import SettingsView from './SettingsView';
 
 // ─── Sidebar nav items ──────────────────────────────────────────────────────
 const SIDE_NAV = [
@@ -385,6 +386,12 @@ export default function HomePage({ onCreateNew, onSelectMode, onShowHistory, onO
         
         {activeNav === 'media' ? (
           <MediaLibrary darkMode={darkMode} />
+        ) : activeNav === 'settings' ? (
+          <SettingsView 
+            darkMode={darkMode} 
+            workspaceName={workspaceName} 
+            workspaceInitials={workspaceInitials} 
+          />
         ) : activeNav === 'shared' ? (
           <div className="flex flex-col h-full overflow-y-auto">
             {/* Shared Header */}
