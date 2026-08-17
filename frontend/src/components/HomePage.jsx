@@ -262,121 +262,124 @@ export default function HomePage({ onCreateNew, onSelectMode, onShowHistory, onO
       </div>
 
       {/* ── Secondary sidebar ─────────────────────────────────────────────── */}
-      {(activeNav === 'home' || activeNav === 'shared') && (
+      {(activeNav === 'home' || activeNav === 'shared' || activeNav === 'media') && (
         <div className={`flex flex-col w-52 flex-shrink-0 border-r ${panelBg}`}>
-          <>
-            {/* Workspace */}
-            <div className={`px-3 py-3 border-b relative ${divider}`}>
-              <button 
-                onClick={() => setWorkspaceMenuOpen(!workspaceMenuOpen)}
-                className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm font-semibold transition-colors ${sideLink}`}
-              >
-                <div className="w-6 h-6 rounded bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center text-white text-[10px] font-bold">{workspaceInitials}</div>
-                <div className="flex-1 flex flex-col text-left overflow-hidden">
-                  <span className={`text-xs truncate ${headerTxt}`}>{workspaceName}</span>
-                  <span className={`text-[10px] ${mutedTxt}`}>Free</span>
-                </div>
-                <ChevronDown className={`w-3 h-3 ${mutedTxt}`} />
-              </button>
+          
+          {(activeNav === 'home' || activeNav === 'shared') && (
+            <>
+              {/* Workspace */}
+              <div className={`px-3 py-3 border-b relative ${divider}`}>
+                <button 
+                  onClick={() => setWorkspaceMenuOpen(!workspaceMenuOpen)}
+                  className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm font-semibold transition-colors ${sideLink}`}
+                >
+                  <div className="w-6 h-6 rounded bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center text-white text-[10px] font-bold">{workspaceInitials}</div>
+                  <div className="flex-1 flex flex-col text-left overflow-hidden">
+                    <span className={`text-xs truncate ${headerTxt}`}>{workspaceName}</span>
+                    <span className={`text-[10px] ${mutedTxt}`}>Free</span>
+                  </div>
+                  <ChevronDown className={`w-3 h-3 ${mutedTxt}`} />
+                </button>
 
-              <AnimatePresence>
-                {workspaceMenuOpen && (
-                  <>
-                    <div className="fixed inset-0 z-40" onClick={() => setWorkspaceMenuOpen(false)} />
-                    <motion.div
-                      initial={{ opacity: 0, y: 5 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 5 }}
-                      transition={{ duration: 0.15 }}
-                      className={`absolute top-full left-3 mt-1 z-50 w-72 rounded-2xl shadow-xl overflow-hidden border ${darkMode ? 'bg-[#1A2235] border-white/10' : 'bg-white border-gray-100'}`}
-                    >
-                      <div className="p-4 flex flex-col gap-4">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">{workspaceInitials}</div>
-                          <div className="flex-1 flex flex-col">
-                            <span className={`font-medium text-[15px] ${headerTxt}`}>{workspaceName}</span>
-                            <span className={`text-xs ${mutedTxt}`}>Free · 1 member</span>
+                <AnimatePresence>
+                  {workspaceMenuOpen && (
+                    <>
+                      <div className="fixed inset-0 z-40" onClick={() => setWorkspaceMenuOpen(false)} />
+                      <motion.div
+                        initial={{ opacity: 0, y: 5 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 5 }}
+                        transition={{ duration: 0.15 }}
+                        className={`absolute top-full left-3 mt-1 z-50 w-72 rounded-2xl shadow-xl overflow-hidden border ${darkMode ? 'bg-[#1A2235] border-white/10' : 'bg-white border-gray-100'}`}
+                      >
+                        <div className="p-4 flex flex-col gap-4">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">{workspaceInitials}</div>
+                            <div className="flex-1 flex flex-col">
+                              <span className={`font-medium text-[15px] ${headerTxt}`}>{workspaceName}</span>
+                              <span className={`text-xs ${mutedTxt}`}>Free · 1 member</span>
+                            </div>
+                            <button className={`px-3 py-1.5 rounded-full text-sm font-semibold border transition-colors ${darkMode ? 'bg-transparent border-white/20 text-white hover:bg-white/10' : 'bg-transparent border-gray-300 text-gray-800 hover:bg-gray-50'}`}>
+                              Settings
+                            </button>
                           </div>
-                          <button className={`px-3 py-1.5 rounded-full text-sm font-semibold border transition-colors ${darkMode ? 'bg-transparent border-white/20 text-white hover:bg-white/10' : 'bg-transparent border-gray-300 text-gray-800 hover:bg-gray-50'}`}>
-                            Settings
-                          </button>
+                          <div className={`h-px w-full ${darkMode ? 'bg-white/10' : 'bg-gray-100'}`} />
+                          <div className="flex flex-col">
+                            <button className={`flex items-center gap-3 w-full p-2 rounded-xl text-[15px] transition-colors ${darkMode ? 'text-gray-300 hover:bg-white/5 hover:text-white' : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'}`}>
+                              <UserPlus className="w-4 h-4" />
+                              Invite teammates
+                            </button>
+                            <button className={`flex items-center gap-3 w-full p-2 rounded-xl text-[15px] transition-colors ${darkMode ? 'text-gray-300 hover:bg-white/5 hover:text-white' : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'}`}>
+                              <Sparkles className="w-4 h-4" />
+                              Plans and pricing
+                            </button>
+                          </div>
                         </div>
-                        <div className={`h-px w-full ${darkMode ? 'bg-white/10' : 'bg-gray-100'}`} />
-                        <div className="flex flex-col">
-                          <button className={`flex items-center gap-3 w-full p-2 rounded-xl text-[15px] transition-colors ${darkMode ? 'text-gray-300 hover:bg-white/5 hover:text-white' : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'}`}>
-                            <UserPlus className="w-4 h-4" />
-                            Invite teammates
-                          </button>
-                          <button className={`flex items-center gap-3 w-full p-2 rounded-xl text-[15px] transition-colors ${darkMode ? 'text-gray-300 hover:bg-white/5 hover:text-white' : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'}`}>
-                            <Sparkles className="w-4 h-4" />
-                            Plans and pricing
-                          </button>
-                        </div>
-                      </div>
-                    </motion.div>
-                  </>
-                )}
-              </AnimatePresence>
-            </div>
-
-            {/* Nav links */}
-            <div className={`px-2 py-2 space-y-0.5 border-b ${divider}`}>
-              <p className={`text-[10px] font-bold uppercase tracking-widest px-2 mb-1 ${mutedTxt}`}>Gammas</p>
-              {[
-                { id: 'home',   icon: Layers,  label: 'Gammas', onClick: () => setActiveNav('home') },
-                { id: 'search', icon: Search,  label: 'Search ⌘+K', onClick: () => setSearchModalOpen(true) },
-                { id: 'shared', icon: Users,   label: 'Shared with you', onClick: () => setActiveNav('shared') },
-                { id: 'sites',  icon: Globe,   label: 'Sites' },
-                { id: 'api',    icon: Code2,   label: 'API Generated' },
-              ].map(item => {
-                const Icon = item.icon;
-                const isActive = activeNav === item.id;
-                const activeStyle = darkMode ? 'bg-white/10 text-white font-medium' : 'bg-[#e7f0ff] text-[#194b9e] font-semibold';
-                return (
-                  <button 
-                    key={item.label} 
-                    onClick={item.onClick}
-                    className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs transition-colors ${isActive ? activeStyle : sideLink}`}
-                  >
-                    <Icon className="w-3.5 h-3.5" />
-                    {item.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Folders */}
-            <div className="px-2 py-2 flex-1">
-              <p className={`text-[10px] font-bold uppercase tracking-widest px-2 mb-2 ${mutedTxt}`}>Folders</p>
-              <div className={`mx-2 p-3 rounded-xl ${darkMode ? 'bg-white/5' : 'bg-gray-50'}`}>
-                <p className={`text-xs ${mutedTxt} mb-1.5 leading-snug`}>Organize your gammas by topic and share them with your team</p>
-                <button className="text-xs text-blue-500 hover:text-blue-400 font-medium">Create or join a folder</button>
+                      </motion.div>
+                    </>
+                  )}
+                </AnimatePresence>
               </div>
-            </div>
 
-            {/* Trash */}
-            <div className={`px-2 py-2 border-t ${divider}`}>
-              <button className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs transition-colors ${sideLink}`}>
-                <Trash2 className="w-3.5 h-3.5" /> Trash
-              </button>
-            </div>
-          </>
-        )}
+              {/* Nav links */}
+              <div className={`px-2 py-2 space-y-0.5 border-b ${divider}`}>
+                <p className={`text-[10px] font-bold uppercase tracking-widest px-2 mb-1 ${mutedTxt}`}>Gammas</p>
+                {[
+                  { id: 'home',   icon: Layers,  label: 'Gammas', onClick: () => setActiveNav('home') },
+                  { id: 'search', icon: Search,  label: 'Search ⌘+K', onClick: () => setSearchModalOpen(true) },
+                  { id: 'shared', icon: Users,   label: 'Shared with you', onClick: () => setActiveNav('shared') },
+                  { id: 'sites',  icon: Globe,   label: 'Sites' },
+                  { id: 'api',    icon: Code2,   label: 'API Generated' },
+                ].map(item => {
+                  const Icon = item.icon;
+                  const isActive = activeNav === item.id;
+                  const activeStyle = darkMode ? 'bg-white/10 text-white font-medium' : 'bg-[#e7f0ff] text-[#194b9e] font-semibold';
+                  return (
+                    <button 
+                      key={item.label} 
+                      onClick={item.onClick}
+                      className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs transition-colors ${isActive ? activeStyle : sideLink}`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
 
-        {activeNav === 'media' && (
-          <>
-            <div className={`px-4 py-4 border-b ${divider}`}>
-              <h2 className={`text-sm font-bold ${headerTxt}`}>Media Library</h2>
-            </div>
-            <div className="px-2 py-2 space-y-0.5 flex-1">
-              <button className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-semibold ${darkMode ? 'bg-white/10 text-white' : 'bg-gray-200 text-gray-900'}`}>
-                <Image className="w-3.5 h-3.5" /> Media
-              </button>
-              <button className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs transition-colors ${sideLink}`}>
-                <Scissors className="w-3.5 h-3.5" /> Graphics
-              </button>
-            </div>
-          </>
+              {/* Folders */}
+              <div className="px-2 py-2 flex-1">
+                <p className={`text-[10px] font-bold uppercase tracking-widest px-2 mb-2 ${mutedTxt}`}>Folders</p>
+                <div className={`mx-2 p-3 rounded-xl ${darkMode ? 'bg-white/5' : 'bg-gray-50'}`}>
+                  <p className={`text-xs ${mutedTxt} mb-1.5 leading-snug`}>Organize your gammas by topic and share them with your team</p>
+                  <button className="text-xs text-blue-500 hover:text-blue-400 font-medium">Create or join a folder</button>
+                </div>
+              </div>
+
+              {/* Trash */}
+              <div className={`px-2 py-2 border-t ${divider}`}>
+                <button className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs transition-colors ${sideLink}`}>
+                  <Trash2 className="w-3.5 h-3.5" /> Trash
+                </button>
+              </div>
+            </>
+          )}
+
+          {activeNav === 'media' && (
+            <>
+              <div className={`px-4 py-4 border-b ${divider}`}>
+                <h2 className={`text-sm font-bold ${headerTxt}`}>Media Library</h2>
+              </div>
+              <div className="px-2 py-2 space-y-0.5 flex-1">
+                <button className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-semibold ${darkMode ? 'bg-white/10 text-white' : 'bg-gray-200 text-gray-900'}`}>
+                  <Image className="w-3.5 h-3.5" /> Media
+                </button>
+                <button className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs transition-colors ${sideLink}`}>
+                  <Scissors className="w-3.5 h-3.5" /> Graphics
+                </button>
+              </div>
+            </>
+          )}
         </div>
       )}
 
