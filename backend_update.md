@@ -106,3 +106,23 @@ The new "Shared with you" view requires an endpoint to fetch documents that othe
 ## 4. Search Integration (Cmd+K)
 
 The `Cmd+K` button has been updated to prompt for "New Gamma" creation by default, but search is still accessible. The backend should ensure the `GET /api/history` endpoint is highly performant as it is queried to populate the search index for the user's past files. No immediate changes required here if `GET /api/history` is already optimized.
+
+## 5. Workspace Profile Menu
+
+The new Workspace Profile Menu in the top left corner of the secondary sidebar requires an endpoint to fetch the workspace details (name, plan, member count).
+
+### A. Get Workspace Info
+**Endpoint:** `GET /api/workspace`
+**Purpose:** Retrieves the current active workspace information to populate the profile menu.
+
+**Response (200 OK):**
+```json
+{
+  "id": "workspace_123",
+  "name": "All for one's Workspace",
+  "initials": "AW",
+  "plan": "Free",
+  "memberCount": 1,
+  "settingsUrl": "/settings/workspace"
+}
+```
