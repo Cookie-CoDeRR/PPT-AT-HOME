@@ -116,14 +116,14 @@ The new Workspace Profile Menu in the top left corner of the secondary sidebar r
 **Purpose:** Retrieves the current active workspace information to populate the profile menu.
 
 **Important Note for Backend:**
-The workspace name and initials are dynamic and depend on the currently logged-in user (e.g., if the user is "Sujal Gavshete", the workspace should be named "Sujal's Workspace" with initials "SG"). The backend must ensure it returns the correct name corresponding to the user session.
+The workspace name and initials are dynamic and depend on the currently logged-in user (e.g., if the user is "User", the workspace should be named "User's Workspace" with initials "U"). The backend must ensure it returns the correct name corresponding to the user session.
 
 **Response (200 OK):**
 ```json
 {
   "id": "workspace_123",
-  "name": "Sujal's Workspace",
-  "initials": "SG",
+  "name": "User's Workspace",
+  "initials": "U",
   "plan": "Free",
   "memberCount": 1,
   "settingsUrl": "/settings/workspace"

@@ -168,9 +168,9 @@ export default function HomePage({ onCreateNew, onSelectMode, onShowHistory, onO
   const [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false);
 
   // Dynamic user data for workspace (to be fetched from backend later)
-  const [userName, setUserName] = useState("Sujal Gavshete");
+  const [userName, setUserName] = useState("User");
   const workspaceName = `${userName.split(' ')[0]}'s Workspace`;
-  const workspaceInitials = userName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+  const workspaceInitials = userName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'U';
 
   // Global hotkey for Cmd+K to open Search Modal
   useEffect(() => {
