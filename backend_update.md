@@ -72,6 +72,37 @@ The modal includes a section for "Workspace templates" where users can reuse the
 }
 ```
 
-## 3. Search Integration (Cmd+K)
+## 3. Shared With You API
+
+The new "Shared with you" view requires an endpoint to fetch documents that others have shared with the user.
+
+### A. List Shared Documents
+**Endpoint:** `GET /api/shared`
+**Purpose:** Retrieves presentations/documents shared with the user.
+
+**Query Parameters:**
+- `filter`: `all` | `recent` | `favorites` (default: `all`)
+- `sort`: `last_edited` | `title` | `created_at` (default: `last_edited`)
+
+**Response (200 OK):**
+```json
+{
+  "shared_documents": [
+    {
+      "id": "doc_shared_001",
+      "title": "Unit - V",
+      "thumbnailUrl": "https://example.com/thumb2.jpg",
+      "owner": {
+        "name": "Jane Doe",
+        "initials": "JD",
+        "avatarColor": "#06b6d4"
+      },
+      "lastEdited": "2025-12-01T10:00:00Z"
+    }
+  ]
+}
+```
+
+## 4. Search Integration (Cmd+K)
 
 The `Cmd+K` button has been updated to prompt for "New Gamma" creation by default, but search is still accessible. The backend should ensure the `GET /api/history` endpoint is highly performant as it is queried to populate the search index for the user's past files. No immediate changes required here if `GET /api/history` is already optimized.

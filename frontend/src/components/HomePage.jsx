@@ -5,7 +5,7 @@ import {
   Home, Image, LayoutTemplate, BookOpen, Settings, MoreHorizontal,
   Search, Users, Globe, Code2, Trash2, FolderPlus, Plus, Download,
   ChevronDown, Grid3X3, List, Star, Clock, User, Edit3, MoreVertical,
-  Sparkles, Presentation, SortDesc, Scissors
+  Sparkles, Presentation, SortDesc, Scissors, Layers
 } from 'lucide-react';
 import MediaLibrary from './MediaLibrary';
 import SearchModal from './SearchModal';
@@ -164,6 +164,7 @@ export default function HomePage({ onCreateNew, onSelectMode, onShowHistory, onO
   const [importOpen,   setImportOpen]   = useState(false);
   const [searchModalOpen, setSearchModalOpen] = useState(false);
   const [newGammaOpen,    setNewGammaOpen]    = useState(false); // Only open on button click
+  const [sharedFilter,    setSharedFilter]    = useState('all'); // 'all', 'recent', 'favorites'
 
   // Global hotkey for Cmd+K to open New Gamma Modal as requested
   useEffect(() => {
@@ -273,7 +274,7 @@ export default function HomePage({ onCreateNew, onSelectMode, onShowHistory, onO
               {[
                 { icon: Plus,    label: 'New Gamma ⌘K', onClick: () => setNewGammaOpen(true) },
                 { icon: Search,  label: 'Search', onClick: () => setSearchModalOpen(true) },
-                { icon: Users,   label: 'Shared with you' },
+                { icon: Users,   label: 'Shared with you', onClick: () => setActiveNav('shared') },
                 { icon: Globe,   label: 'Sites' },
                 { icon: Code2,   label: 'API Generated' },
               ].map(item => {
@@ -331,6 +332,87 @@ export default function HomePage({ onCreateNew, onSelectMode, onShowHistory, onO
         
         {activeNav === 'media' ? (
           <MediaLibrary darkMode={darkMode} />
+        ) : activeNav === 'shared' ? (
+          <div className="flex flex-col h-full overflow-y-auto">
+            {/* Shared Header */}
+            <div className={`flex items-center gap-3 px-8 pt-8 pb-4 flex-shrink-0`}>
+              <div className="flex items-center gap-3 flex-1">
+                <Users className={`w-6 h-6 ${darkMode ? 'text-blue-400' : 'text-[#194b9e]'}`} />
+                <span className={`font-bold text-xl ${headerTxt}`}>Shared with you</span>
+              </div>
+            </div>
+
+            {/* Shared Toolbar */}
+            <div className={`flex items-center justify-between px-8 py-2 flex-shrink-0 border-b ${darkMode ? 'border-white/5' : 'border-gray-100'}`}>
+              <div className="flex items-center gap-2">
+                {[
+                  { id: 'all', label: 'All', icon: Layers },
+                  { id: 'recent', label: 'Recently viewed', icon: Clock },
+                  { id: 'favorites', label: 'Favorites', icon: Star },
+                ].map(tab => {
+                  const Icon = tab.icon;
+                  return (
+                    <button
+                      key={tab.id}
+                      onClick={() => setSharedFilter(tab.id)}
+                      className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-[13px] font-medium transition-all ${sharedFilter === tab.id ? (darkMode ? 'bg-blue-500/20 text-blue-400' : 'bg-[#e7f0ff] text-[#194b9e]') : (darkMode ? 'text-gray-400 hover:text-gray-200 hover:bg-white/5' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100')}`}
+                    >
+                      <Icon className="w-4 h-4" />
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="flex items-center gap-4">
+                <button className={`flex items-center gap-1.5 text-[13px] font-medium ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                  Last edited <ChevronDown className="w-3.5 h-3.5 opacity-60" />
+                </button>
+                <div className={`flex items-center p-0.5 rounded-lg border ${darkMode ? 'bg-[#1A2235] border-white/10' : 'bg-gray-100 border-gray-200'}`}>
+                  <button className={`p-1.5 rounded-md transition-colors ${darkMode ? 'bg-white/10 text-white shadow-sm' : 'bg-white text-gray-900 shadow-sm'}`}>
+                    <Grid3X3 className="w-4 h-4" />
+                  </button>
+                  <button className={`p-1.5 rounded-md transition-colors ${darkMode ? 'text-gray-400 hover:text-gray-200' : 'text-gray-500 hover:text-gray-900'}`}>
+                    <List className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Shared Content Grid */}
+            <div className="flex-1 p-8 overflow-y-auto">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {/* Dummy Shared Card */}
+                <div className={`group rounded-xl border flex flex-col overflow-hidden transition-all hover:shadow-md cursor-pointer ${darkMode ? 'bg-[#1A2235] border-white/10 hover:border-white/20' : 'bg-white border-gray-200 hover:border-gray-300'}`}>
+                  {/* Thumbnail */}
+                  <div className="relative aspect-video bg-gray-100 overflow-hidden">
+                    <img 
+                      src="https://images.unsplash.com/photo-1614729939124-03290b56c9ce?w=800&q=80" 
+                      alt="Thumbnail" 
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                    <div className="absolute top-2 left-2 w-6 h-6 rounded-full bg-cyan-500 border-2 border-white flex items-center justify-center text-[8px] font-bold text-white shadow-sm">
+                      HV
+                    </div>
+                  </div>
+                  {/* Card Info */}
+                  <div className="p-4 flex flex-col gap-3">
+                    <div className="flex items-start justify-between">
+                      <h3 className={`font-semibold text-sm truncate pr-2 ${darkMode ? 'text-white' : 'text-gray-900'}`}>Unit - V</h3>
+                      <div className={`w-5 h-5 rounded-full flex items-center justify-center border border-dashed flex-shrink-0 ${darkMode ? 'border-gray-500' : 'border-gray-300'}`}>
+                        <Users className={`w-3 h-3 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`} />
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between mt-1">
+                      <span className={`text-[11px] ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>Edited 8 months ago</span>
+                      <button className={`p-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity ${darkMode ? 'hover:bg-white/10 text-gray-400' : 'hover:bg-gray-100 text-gray-500'}`}>
+                        <MoreHorizontal className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         ) : (
           <div className="flex flex-col h-full overflow-y-auto">
             {/* Top bar */}
