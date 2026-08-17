@@ -166,12 +166,12 @@ export default function HomePage({ onCreateNew, onSelectMode, onShowHistory, onO
   const [newGammaOpen,    setNewGammaOpen]    = useState(false); // Only open on button click
   const [sharedFilter,    setSharedFilter]    = useState('all'); // 'all', 'recent', 'favorites'
 
-  // Global hotkey for Cmd+K to open New Gamma Modal as requested
+  // Global hotkey for Cmd+K to open Search Modal
   useEffect(() => {
     const handleKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
-        setNewGammaOpen(true);
+        setSearchModalOpen(true);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -272,8 +272,8 @@ export default function HomePage({ onCreateNew, onSelectMode, onShowHistory, onO
             <div className={`px-2 py-2 space-y-0.5 border-b ${divider}`}>
               <p className={`text-[10px] font-bold uppercase tracking-widest px-2 mb-1 ${mutedTxt}`}>Gammas</p>
               {[
-                { icon: Plus,    label: 'New Gamma ⌘K', onClick: () => setNewGammaOpen(true) },
-                { icon: Search,  label: 'Search', onClick: () => setSearchModalOpen(true) },
+                { icon: Layers,  label: 'Gammas', onClick: () => setActiveNav('home') },
+                { icon: Search,  label: 'Search ⌘+K', onClick: () => setSearchModalOpen(true) },
                 { icon: Users,   label: 'Shared with you', onClick: () => setActiveNav('shared') },
                 { icon: Globe,   label: 'Sites' },
                 { icon: Code2,   label: 'API Generated' },
