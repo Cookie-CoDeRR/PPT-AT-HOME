@@ -167,6 +167,11 @@ export default function HomePage({ onCreateNew, onSelectMode, onShowHistory, onO
   const [sharedFilter,    setSharedFilter]    = useState('all'); // 'all', 'recent', 'favorites'
   const [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false);
 
+  // Dynamic user data for workspace (to be fetched from backend later)
+  const [userName, setUserName] = useState("Sujal Gavshete");
+  const workspaceName = `${userName.split(' ')[0]}'s Workspace`;
+  const workspaceInitials = userName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+
   // Global hotkey for Cmd+K to open Search Modal
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -266,9 +271,9 @@ export default function HomePage({ onCreateNew, onSelectMode, onShowHistory, onO
                 onClick={() => setWorkspaceMenuOpen(!workspaceMenuOpen)}
                 className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm font-semibold transition-colors ${sideLink}`}
               >
-                <div className="w-6 h-6 rounded bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center text-white text-[10px] font-bold">AW</div>
+                <div className="w-6 h-6 rounded bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center text-white text-[10px] font-bold">{workspaceInitials}</div>
                 <div className="flex-1 flex flex-col text-left overflow-hidden">
-                  <span className={`text-xs truncate ${headerTxt}`}>All for one's Workspace</span>
+                  <span className={`text-xs truncate ${headerTxt}`}>{workspaceName}</span>
                   <span className={`text-[10px] ${mutedTxt}`}>Free</span>
                 </div>
                 <ChevronDown className={`w-3 h-3 ${mutedTxt}`} />
@@ -287,9 +292,9 @@ export default function HomePage({ onCreateNew, onSelectMode, onShowHistory, onO
                     >
                       <div className="p-4 flex flex-col gap-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">AW</div>
+                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">{workspaceInitials}</div>
                           <div className="flex-1 flex flex-col">
-                            <span className={`font-medium text-[15px] ${headerTxt}`}>All for one's Workspace</span>
+                            <span className={`font-medium text-[15px] ${headerTxt}`}>{workspaceName}</span>
                             <span className={`text-xs ${mutedTxt}`}>Free · 1 member</span>
                           </div>
                           <button className={`px-3 py-1.5 rounded-full text-sm font-semibold border transition-colors ${darkMode ? 'bg-transparent border-white/20 text-white hover:bg-white/10' : 'bg-transparent border-gray-300 text-gray-800 hover:bg-gray-50'}`}>
