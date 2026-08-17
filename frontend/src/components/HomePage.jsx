@@ -170,8 +170,8 @@ export default function HomePage({ onCreateNew, onSelectMode, onShowHistory, onO
 
   // Dynamic user data for workspace (to be fetched from backend later)
   const [userName, setUserName] = useState("User");
-  const workspaceName = `${userName.split(' ')[0]}'s Workspace`;
-  const workspaceInitials = userName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'U';
+  const [workspaceName, setWorkspaceName] = useState("User's Workspace");
+  const workspaceInitials = workspaceName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'U';
 
   // Global hotkey for Cmd+K to open Search Modal
   useEffect(() => {
@@ -393,6 +393,7 @@ export default function HomePage({ onCreateNew, onSelectMode, onShowHistory, onO
             darkMode={darkMode} 
             workspaceName={workspaceName} 
             workspaceInitials={workspaceInitials} 
+            onUpdateWorkspaceName={setWorkspaceName}
           />
         ) : activeNav === 'shared' ? (
           <div className="flex flex-col h-full overflow-y-auto">

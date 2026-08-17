@@ -10,8 +10,9 @@ import {
   Sparkles
 } from 'lucide-react';
 
-export default function SettingsView({ darkMode, workspaceName, workspaceInitials }) {
+export default function SettingsView({ darkMode, workspaceName, workspaceInitials, onUpdateWorkspaceName }) {
   const [activeTab, setActiveTab] = useState('overview');
+  const [editName, setEditName] = useState(workspaceName);
 
   const panelBg    = darkMode ? 'bg-[#111827] border-white/5'  : 'bg-white border-gray-100';
   const headerTxt  = darkMode ? 'text-white'                  : 'text-[#194b9e]'; // Matching original text color in some places, or slate-900
@@ -92,12 +93,31 @@ export default function SettingsView({ darkMode, workspaceName, workspaceInitial
                   <h3 className={`text-[15px] font-bold mb-1 ${mainHeader}`}>Workspace name</h3>
                   <p className={`text-[13px] ${mutedTxt}`}>e.g. your team or company name</p>
                 </div>
-                <div className="flex-1 max-w-sm">
+                <div className="flex-1 max-w-sm flex items-center gap-3">
                   <input 
                     type="text" 
-                    defaultValue={workspaceName}
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
                     className={`w-full px-4 py-2.5 rounded-lg border text-sm outline-none transition-colors ${darkMode ? 'bg-white/5 border-white/10 text-white focus:border-blue-500' : 'bg-white border-gray-300 text-gray-900 focus:border-blue-500 shadow-sm'}`}
                   />
+                  {editName !== workspaceName && (
+                    <>
+                      <button 
+                        onClick={() => {
+                          if (onUpdateWorkspaceName) onUpdateWorkspaceName(editName);
+                        }}
+                        className="bg-[#0f4b9e] text-white px-5 py-2 rounded-full text-sm font-semibold hover:bg-blue-800 transition-colors"
+                      >
+                        Save
+                      </button>
+                      <button 
+                        onClick={() => setEditName(workspaceName)}
+                        className={`px-4 py-2 text-sm font-semibold transition-colors ${darkMode ? 'text-gray-300 hover:text-white' : 'text-gray-600 hover:text-gray-900'}`}
+                      >
+                        Cancel
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
 
