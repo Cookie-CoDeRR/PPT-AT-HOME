@@ -5,11 +5,13 @@ import {
   Home, Image, LayoutTemplate, BookOpen, Settings, MoreHorizontal,
   Search, Users, Globe, Code2, Trash2, FolderPlus, Plus, Download,
   ChevronDown, Grid3X3, List, Star, Clock, User, Edit3, MoreVertical,
-  Sparkles, Presentation, SortDesc, Scissors
+  Sparkles, Presentation, SortDesc, Scissors, Layers, UserPlus
 } from 'lucide-react';
 import MediaLibrary from './MediaLibrary';
 import SearchModal from './SearchModal';
+import NewGammaModal from './NewGammaModal';
 import SlideRenderer from './SlideRenderer';
+import SettingsView from './SettingsView';
 
 // ─── Sidebar nav items ──────────────────────────────────────────────────────
 const SIDE_NAV = [
@@ -162,6 +164,15 @@ export default function HomePage({ onCreateNew, onSelectMode, onShowHistory, onO
   const [loading,      setLoading]      = useState(true);
   const [importOpen,   setImportOpen]   = useState(false);
   const [searchModalOpen, setSearchModalOpen] = useState(false);
+  const [newGammaOpen,    setNewGammaOpen]    = useState(false); // Only open on button click
+  const [sharedFilter,    setSharedFilter]    = useState('all'); // 'all', 'recent', 'favorites'
+  const [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false);
+
+  // Dynamic user data for workspace (to be fetched from backend later)
+  const [userName, setUserName] = useState("User");
+  const [workspaceName, setWorkspaceName] = useState("User's Workspace");
+  const [workspaceLogo, setWorkspaceLogo] = useState(null);
+  const workspaceInitials = workspaceName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'U';
 
   // Global hotkey for Cmd+K to open Search Modal
   useEffect(() => {
@@ -252,82 +263,236 @@ export default function HomePage({ onCreateNew, onSelectMode, onShowHistory, onO
       </div>
 
       {/* ── Secondary sidebar ─────────────────────────────────────────────── */}
-      <div className={`flex flex-col w-52 flex-shrink-0 border-r ${panelBg}`}>
-        {/* Conditionally render secondary sidebar based on activeNav */}
-        {activeNav === 'home' && (
-          <>
-            {/* Workspace */}
-            <div className={`px-3 py-3 border-b ${divider}`}>
-              <button className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm font-semibold transition-colors ${sideLink}`}>
-                <div className="w-6 h-6 rounded bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center text-white text-[10px] font-bold">AW</div>
-                <span className={`flex-1 text-left text-xs truncate ${headerTxt}`}>My Workspace</span>
-                <ChevronDown className={`w-3 h-3 ${mutedTxt}`} />
-              </button>
-            </div>
+      {(activeNav === 'home' || activeNav === 'shared' || activeNav === 'media') && (
+        <div className={`flex flex-col w-52 flex-shrink-0 border-r ${panelBg}`}>
+          
+          {(activeNav === 'home' || activeNav === 'shared') && (
+            <>
+              {/* Workspace */}
+              <div className={`px-3 py-3 border-b relative ${divider}`}>
+                <button 
+                  onClick={() => setWorkspaceMenuOpen(!workspaceMenuOpen)}
+                  className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm font-semibold transition-colors ${sideLink}`}
+                >
+                  {workspaceLogo ? (
+                    <img src={workspaceLogo} alt="Workspace" className="w-6 h-6 rounded object-cover" />
+                  ) : (
+                    <div className="w-6 h-6 rounded bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center text-white text-[10px] font-bold">{workspaceInitials}</div>
+                  )}
+                  <div className="flex-1 flex flex-col text-left overflow-hidden">
+                    <span className={`text-xs truncate ${headerTxt}`}>{workspaceName}</span>
+                    <span className={`text-[10px] ${mutedTxt}`}>Free</span>
+                  </div>
+                  <ChevronDown className={`w-3 h-3 ${mutedTxt}`} />
+                </button>
 
-            {/* Nav links */}
-            <div className={`px-2 py-2 space-y-0.5 border-b ${divider}`}>
-              <p className={`text-[10px] font-bold uppercase tracking-widest px-2 mb-1 ${mutedTxt}`}>Gammas</p>
-              {[
-                { icon: Search,  label: 'Search ⌘K', onClick: () => setSearchModalOpen(true) },
-                { icon: Users,   label: 'Shared with you' },
-                { icon: Globe,   label: 'Sites' },
-                { icon: Code2,   label: 'API Generated' },
-              ].map(item => {
-                const Icon = item.icon;
-                return (
-                  <button 
-                    key={item.label} 
-                    onClick={item.onClick}
-                    className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs transition-colors ${sideLink}`}
-                  >
-                    <Icon className="w-3.5 h-3.5" />
-                    {item.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Folders */}
-            <div className="px-2 py-2 flex-1">
-              <p className={`text-[10px] font-bold uppercase tracking-widest px-2 mb-2 ${mutedTxt}`}>Folders</p>
-              <div className={`mx-2 p-3 rounded-xl ${darkMode ? 'bg-white/5' : 'bg-gray-50'}`}>
-                <p className={`text-xs ${mutedTxt} mb-1.5 leading-snug`}>Organize your gammas by topic and share them with your team</p>
-                <button className="text-xs text-blue-500 hover:text-blue-400 font-medium">Create or join a folder</button>
+                <AnimatePresence>
+                  {workspaceMenuOpen && (
+                    <>
+                      <div className="fixed inset-0 z-40" onClick={() => setWorkspaceMenuOpen(false)} />
+                      <motion.div
+                        initial={{ opacity: 0, y: 5 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 5 }}
+                        transition={{ duration: 0.15 }}
+                        className={`absolute top-full left-3 mt-1 z-50 w-72 rounded-2xl shadow-xl overflow-hidden border ${darkMode ? 'bg-[#1A2235] border-white/10' : 'bg-white border-gray-100'}`}
+                      >
+                        <div className="p-4 flex flex-col gap-4">
+                          <div className="flex items-center gap-3">
+                            {workspaceLogo ? (
+                              <img src={workspaceLogo} alt="Workspace" className="w-10 h-10 rounded-full object-cover flex-shrink-0 border border-gray-200" />
+                            ) : (
+                              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">{workspaceInitials}</div>
+                            )}
+                            <div className="flex-1 flex flex-col">
+                              <span className={`font-medium text-[15px] ${headerTxt}`}>{workspaceName}</span>
+                              <span className={`text-xs ${mutedTxt}`}>Free · 1 member</span>
+                            </div>
+                            <button 
+                              onClick={() => {
+                                setActiveNav('settings');
+                                setWorkspaceMenuOpen(false);
+                              }}
+                              className={`px-3 py-1.5 rounded-full text-sm font-semibold border transition-colors ${darkMode ? 'bg-transparent border-white/20 text-white hover:bg-white/10' : 'bg-transparent border-gray-300 text-gray-800 hover:bg-gray-50'}`}
+                            >
+                              Settings
+                            </button>
+                          </div>
+                          <div className={`h-px w-full ${darkMode ? 'bg-white/10' : 'bg-gray-100'}`} />
+                          <div className="flex flex-col">
+                            <button className={`flex items-center gap-3 w-full p-2 rounded-xl text-[15px] transition-colors ${darkMode ? 'text-gray-300 hover:bg-white/5 hover:text-white' : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'}`}>
+                              <UserPlus className="w-4 h-4" />
+                              Invite teammates
+                            </button>
+                            <button className={`flex items-center gap-3 w-full p-2 rounded-xl text-[15px] transition-colors ${darkMode ? 'text-gray-300 hover:bg-white/5 hover:text-white' : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'}`}>
+                              <Sparkles className="w-4 h-4" />
+                              Plans and pricing
+                            </button>
+                          </div>
+                        </div>
+                      </motion.div>
+                    </>
+                  )}
+                </AnimatePresence>
               </div>
-            </div>
 
-            {/* Trash */}
-            <div className={`px-2 py-2 border-t ${divider}`}>
-              <button className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs transition-colors ${sideLink}`}>
-                <Trash2 className="w-3.5 h-3.5" /> Trash
-              </button>
-            </div>
-          </>
-        )}
+              {/* Nav links */}
+              <div className={`px-2 py-2 space-y-0.5 border-b ${divider}`}>
+                <p className={`text-[10px] font-bold uppercase tracking-widest px-2 mb-1 ${mutedTxt}`}>Gammas</p>
+                {[
+                  { id: 'home',   icon: Layers,  label: 'Gammas', onClick: () => setActiveNav('home') },
+                  { id: 'search', icon: Search,  label: 'Search ⌘+K', onClick: () => setSearchModalOpen(true) },
+                  { id: 'shared', icon: Users,   label: 'Shared with you', onClick: () => setActiveNav('shared') },
+                  { id: 'sites',  icon: Globe,   label: 'Sites' },
+                  { id: 'api',    icon: Code2,   label: 'API Generated' },
+                ].map(item => {
+                  const Icon = item.icon;
+                  const isActive = activeNav === item.id;
+                  const activeStyle = darkMode ? 'bg-white/10 text-white font-medium' : 'bg-[#e7f0ff] text-[#194b9e] font-semibold';
+                  return (
+                    <button 
+                      key={item.label} 
+                      onClick={item.onClick}
+                      className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs transition-colors ${isActive ? activeStyle : sideLink}`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
 
-        {activeNav === 'media' && (
-          <>
-            <div className={`px-4 py-4 border-b ${divider}`}>
-              <h2 className={`text-sm font-bold ${headerTxt}`}>Media Library</h2>
-            </div>
-            <div className="px-2 py-2 space-y-0.5 flex-1">
-              <button className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-semibold ${darkMode ? 'bg-white/10 text-white' : 'bg-gray-200 text-gray-900'}`}>
-                <Image className="w-3.5 h-3.5" /> Media
-              </button>
-              <button className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs transition-colors ${sideLink}`}>
-                <Scissors className="w-3.5 h-3.5" /> Graphics
-              </button>
-            </div>
-          </>
-        )}
-      </div>
+              {/* Folders */}
+              <div className="px-2 py-2 flex-1">
+                <p className={`text-[10px] font-bold uppercase tracking-widest px-2 mb-2 ${mutedTxt}`}>Folders</p>
+                <div className={`mx-2 p-3 rounded-xl ${darkMode ? 'bg-white/5' : 'bg-gray-50'}`}>
+                  <p className={`text-xs ${mutedTxt} mb-1.5 leading-snug`}>Organize your gammas by topic and share them with your team</p>
+                  <button className="text-xs text-blue-500 hover:text-blue-400 font-medium">Create or join a folder</button>
+                </div>
+              </div>
+
+              {/* Trash */}
+              <div className={`px-2 py-2 border-t ${divider}`}>
+                <button className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs transition-colors ${sideLink}`}>
+                  <Trash2 className="w-3.5 h-3.5" /> Trash
+                </button>
+              </div>
+            </>
+          )}
+
+          {activeNav === 'media' && (
+            <>
+              <div className={`px-4 py-4 border-b ${divider}`}>
+                <h2 className={`text-sm font-bold ${headerTxt}`}>Media Library</h2>
+              </div>
+              <div className="px-2 py-2 space-y-0.5 flex-1">
+                <button className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-semibold ${darkMode ? 'bg-white/10 text-white' : 'bg-gray-200 text-gray-900'}`}>
+                  <Image className="w-3.5 h-3.5" /> Media
+                </button>
+                <button className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs transition-colors ${sideLink}`}>
+                  <Scissors className="w-3.5 h-3.5" /> Graphics
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
 
       {/* ── Main content ──────────────────────────────────────────────────── */}
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
         
         {activeNav === 'media' ? (
           <MediaLibrary darkMode={darkMode} />
+        ) : activeNav === 'settings' ? (
+          <SettingsView 
+            darkMode={darkMode} 
+            workspaceName={workspaceName} 
+            workspaceInitials={workspaceInitials} 
+            workspaceLogo={workspaceLogo}
+            onUpdateWorkspaceName={setWorkspaceName}
+            onUpdateWorkspaceLogo={setWorkspaceLogo}
+          />
+        ) : activeNav === 'shared' ? (
+          <div className="flex flex-col h-full overflow-y-auto">
+            {/* Shared Header */}
+            <div className={`flex items-center gap-3 px-8 pt-8 pb-4 flex-shrink-0`}>
+              <div className="flex items-center gap-3 flex-1">
+                <Users className={`w-6 h-6 ${darkMode ? 'text-blue-400' : 'text-[#194b9e]'}`} />
+                <span className={`font-bold text-xl ${headerTxt}`}>Shared with you</span>
+              </div>
+            </div>
+
+            {/* Shared Toolbar */}
+            <div className={`flex items-center justify-between px-8 py-2 flex-shrink-0 border-b ${darkMode ? 'border-white/5' : 'border-gray-100'}`}>
+              <div className="flex items-center gap-2">
+                {[
+                  { id: 'all', label: 'All', icon: Layers },
+                  { id: 'recent', label: 'Recently viewed', icon: Clock },
+                  { id: 'favorites', label: 'Favorites', icon: Star },
+                ].map(tab => {
+                  const Icon = tab.icon;
+                  return (
+                    <button
+                      key={tab.id}
+                      onClick={() => setSharedFilter(tab.id)}
+                      className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-[13px] font-medium transition-all ${sharedFilter === tab.id ? (darkMode ? 'bg-blue-500/20 text-blue-400' : 'bg-[#e7f0ff] text-[#194b9e]') : (darkMode ? 'text-gray-400 hover:text-gray-200 hover:bg-white/5' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100')}`}
+                    >
+                      <Icon className="w-4 h-4" />
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="flex items-center gap-4">
+                <button className={`flex items-center gap-1.5 text-[13px] font-medium ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                  Last edited <ChevronDown className="w-3.5 h-3.5 opacity-60" />
+                </button>
+                <div className={`flex items-center p-0.5 rounded-lg border ${darkMode ? 'bg-[#1A2235] border-white/10' : 'bg-gray-100 border-gray-200'}`}>
+                  <button className={`p-1.5 rounded-md transition-colors ${darkMode ? 'bg-white/10 text-white shadow-sm' : 'bg-white text-gray-900 shadow-sm'}`}>
+                    <Grid3X3 className="w-4 h-4" />
+                  </button>
+                  <button className={`p-1.5 rounded-md transition-colors ${darkMode ? 'text-gray-400 hover:text-gray-200' : 'text-gray-500 hover:text-gray-900'}`}>
+                    <List className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Shared Content Grid */}
+            <div className="flex-1 p-8 overflow-y-auto">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {/* Dummy Shared Card */}
+                <div className={`group rounded-xl border flex flex-col overflow-hidden transition-all hover:shadow-md cursor-pointer ${darkMode ? 'bg-[#1A2235] border-white/10 hover:border-white/20' : 'bg-white border-gray-200 hover:border-gray-300'}`}>
+                  {/* Thumbnail */}
+                  <div className="relative aspect-video bg-gray-100 overflow-hidden">
+                    <img 
+                      src="https://images.unsplash.com/photo-1614729939124-03290b56c9ce?w=800&q=80" 
+                      alt="Thumbnail" 
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                    <div className="absolute top-2 left-2 w-6 h-6 rounded-full bg-cyan-500 border-2 border-white flex items-center justify-center text-[8px] font-bold text-white shadow-sm">
+                      HV
+                    </div>
+                  </div>
+                  {/* Card Info */}
+                  <div className="p-4 flex flex-col gap-3">
+                    <div className="flex items-start justify-between">
+                      <h3 className={`font-semibold text-sm truncate pr-2 ${darkMode ? 'text-white' : 'text-gray-900'}`}>Unit - V</h3>
+                      <div className={`w-5 h-5 rounded-full flex items-center justify-center border border-dashed flex-shrink-0 ${darkMode ? 'border-gray-500' : 'border-gray-300'}`}>
+                        <Users className={`w-3 h-3 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`} />
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between mt-1">
+                      <span className={`text-[11px] ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>Edited 8 months ago</span>
+                      <button className={`p-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity ${darkMode ? 'hover:bg-white/10 text-gray-400' : 'hover:bg-gray-100 text-gray-500'}`}>
+                        <MoreHorizontal className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         ) : (
           <div className="flex flex-col h-full overflow-y-auto">
             {/* Top bar */}
@@ -371,8 +536,11 @@ export default function HomePage({ onCreateNew, onSelectMode, onShowHistory, onO
                 <span className="ml-1 px-1.5 py-0.5 bg-white/20 rounded-md text-[10px] font-bold tracking-wide">AI</span>
               </motion.button>
 
-              {/* New gamma dropdown (placeholder) */}
-              <button className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium border transition-colors ${darkMode ? 'border-white/10 text-gray-300 hover:bg-white/5' : 'border-gray-200 text-gray-700 hover:bg-gray-50'}`}>
+              {/* New gamma dropdown */}
+              <button 
+                onClick={() => setNewGammaOpen(true)}
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium border transition-colors ${darkMode ? 'border-white/10 text-gray-300 hover:bg-white/5' : 'border-gray-200 text-gray-700 hover:bg-gray-50'}`}
+              >
                 <Plus className="w-3.5 h-3.5" />
                 New gamma
                 <ChevronDown className="w-3.5 h-3.5 opacity-60" />
@@ -490,6 +658,16 @@ export default function HomePage({ onCreateNew, onSelectMode, onShowHistory, onO
         onClose={() => setSearchModalOpen(false)} 
         docs={docs} 
         darkMode={darkMode} 
+      />
+
+      <NewGammaModal 
+        isOpen={newGammaOpen}
+        onClose={() => setNewGammaOpen(false)}
+        darkMode={darkMode}
+        onSelectBlank={(layoutId, typeId) => {
+           // Transition seamlessly to create-new wizard
+           onCreateNew();
+        }}
       />
     </div>
   );
