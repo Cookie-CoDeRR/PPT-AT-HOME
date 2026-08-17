@@ -299,7 +299,13 @@ export default function HomePage({ onCreateNew, onSelectMode, onShowHistory, onO
                               <span className={`font-medium text-[15px] ${headerTxt}`}>{workspaceName}</span>
                               <span className={`text-xs ${mutedTxt}`}>Free · 1 member</span>
                             </div>
-                            <button className={`px-3 py-1.5 rounded-full text-sm font-semibold border transition-colors ${darkMode ? 'bg-transparent border-white/20 text-white hover:bg-white/10' : 'bg-transparent border-gray-300 text-gray-800 hover:bg-gray-50'}`}>
+                            <button 
+                              onClick={() => {
+                                setActiveNav('settings');
+                                setWorkspaceMenuOpen(false);
+                              }}
+                              className={`px-3 py-1.5 rounded-full text-sm font-semibold border transition-colors ${darkMode ? 'bg-transparent border-white/20 text-white hover:bg-white/10' : 'bg-transparent border-gray-300 text-gray-800 hover:bg-gray-50'}`}
+                            >
                               Settings
                             </button>
                           </div>
