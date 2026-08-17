@@ -262,9 +262,8 @@ export default function HomePage({ onCreateNew, onSelectMode, onShowHistory, onO
       </div>
 
       {/* ── Secondary sidebar ─────────────────────────────────────────────── */}
-      <div className={`flex flex-col w-52 flex-shrink-0 border-r ${panelBg}`}>
-        {/* Conditionally render secondary sidebar based on activeNav */}
-        {(activeNav === 'home' || activeNav === 'shared') && (
+      {(activeNav === 'home' || activeNav === 'shared') && (
+        <div className={`flex flex-col w-52 flex-shrink-0 border-r ${panelBg}`}>
           <>
             {/* Workspace */}
             <div className={`px-3 py-3 border-b relative ${divider}`}>
@@ -378,8 +377,8 @@ export default function HomePage({ onCreateNew, onSelectMode, onShowHistory, onO
               </button>
             </div>
           </>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* ── Main content ──────────────────────────────────────────────────── */}
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
