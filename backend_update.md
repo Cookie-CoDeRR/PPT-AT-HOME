@@ -138,11 +138,14 @@ The new "Settings" page allows the user to view and edit their basic workspace i
 **Endpoint:** `PUT /api/workspace`
 **Purpose:** Updates the workspace name and/or logo.
 
+**Note for Backend Developer:** 
+The frontend currently reads the uploaded logo file as a base64 Data URL and passes it to the state. When `PUT /api/workspace` is implemented, the backend will need to accept this base64 string (or the API should be changed to use `multipart/form-data`), store the image in an S3 bucket or local storage, and return the permanent public URL to the frontend.
+
 **Payload:**
 ```json
 {
   "name": "New Team Name",
-  "logoUrl": "https://example.com/new-logo.png"
+  "logoUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA..." // Or binary if changed to multipart
 }
 ```
 
