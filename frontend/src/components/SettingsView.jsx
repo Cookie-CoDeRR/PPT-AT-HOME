@@ -7,7 +7,6 @@ import {
   ShieldCheck, 
   Key,
   Edit2,
-  Edit2,
   Sparkles,
   Upload
 } from 'lucide-react';
