@@ -7,12 +7,30 @@ import {
   ShieldCheck, 
   Key,
   Edit2,
-  Sparkles
+  Edit2,
+  Sparkles,
+  Upload
 } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
-export default function SettingsView({ darkMode, workspaceName, workspaceInitials, onUpdateWorkspaceName }) {
+export default function SettingsView({ darkMode, workspaceName, workspaceInitials, workspaceLogo, onUpdateWorkspaceName, onUpdateWorkspaceLogo }) {
   const [activeTab, setActiveTab] = useState('overview');
   const [editName, setEditName] = useState(workspaceName);
+  const [logoMenuOpen, setLogoMenuOpen] = useState(false);
+  
+  const fileInputRef = React.useRef(null);
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file && onUpdateWorkspaceLogo) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        onUpdateWorkspaceLogo(event.target.result);
+        setLogoMenuOpen(false);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const panelBg    = darkMode ? 'bg-[#111827] border-white/5'  : 'bg-white border-gray-100';
   const headerTxt  = darkMode ? 'text-white'                  : 'text-[#194b9e]'; // Matching original text color in some places, or slate-900
@@ -72,24 +90,65 @@ export default function SettingsView({ darkMode, workspaceName, workspaceInitial
               <h1 className={`text-2xl font-bold ${mainHeader}`}>Basic info</h1>
 
               {/* Workspace Logo */}
-              <div className={`flex items-start justify-between pb-8 border-b ${divider}`}>
-                <div>
+              <div className={`flex flex-col sm:flex-row sm:items-start pb-8 border-b gap-8 ${divider}`}>
+                <div className="w-[280px] flex-shrink-0">
                   <h3 className={`text-[15px] font-bold mb-1 ${mainHeader}`}>Workspace logo</h3>
                   <p className={`text-[13px] ${mutedTxt}`}>An image to represent your workspace</p>
                 </div>
-                <div className="relative group cursor-pointer">
-                  <div className="w-24 h-24 rounded-full bg-[#839f82] flex items-center justify-center text-3xl font-bold text-[#1a2f19]">
-                    {workspaceInitials}
+                <div className="flex-1 relative">
+                  <div 
+                    className="relative group cursor-pointer inline-block"
+                    onClick={() => setLogoMenuOpen(!logoMenuOpen)}
+                  >
+                    {workspaceLogo ? (
+                      <img src={workspaceLogo} alt="Workspace Logo" className="w-24 h-24 rounded-full object-cover border border-gray-200" />
+                    ) : (
+                      <div className="w-24 h-24 rounded-full bg-[#839f82] flex items-center justify-center text-3xl font-bold text-[#1a2f19]">
+                        {workspaceInitials}
+                      </div>
+                    )}
+                    <div className="absolute bottom-0 right-0 w-8 h-8 bg-white border border-gray-200 rounded-full flex items-center justify-center text-gray-500 shadow-sm hover:bg-gray-50 transition-colors">
+                      <Edit2 className="w-4 h-4" />
+                    </div>
                   </div>
-                  <div className="absolute bottom-0 right-0 w-8 h-8 bg-white border border-gray-200 rounded-full flex items-center justify-center text-gray-500 shadow-sm hover:bg-gray-50 transition-colors">
-                    <Edit2 className="w-4 h-4" />
-                  </div>
+
+                  <AnimatePresence>
+                    {logoMenuOpen && (
+                      <>
+                        <div className="fixed inset-0 z-40" onClick={() => setLogoMenuOpen(false)} />
+                        <motion.div
+                          initial={{ opacity: 0, y: 5 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: 5 }}
+                          transition={{ duration: 0.15 }}
+                          className={`absolute top-full left-10 mt-2 z-50 w-56 rounded-xl shadow-lg overflow-hidden border ${darkMode ? 'bg-[#1A2235] border-white/10' : 'bg-white border-gray-100'}`}
+                        >
+                          <div className="p-1.5">
+                            <button 
+                              onClick={() => fileInputRef.current?.click()}
+                              className={`flex items-center gap-3 w-full p-2 rounded-lg text-sm transition-colors ${darkMode ? 'text-gray-300 hover:bg-white/5 hover:text-white' : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'}`}
+                            >
+                              <Upload className="w-4 h-4" />
+                              Upload new photo
+                            </button>
+                            <input 
+                              type="file" 
+                              ref={fileInputRef} 
+                              className="hidden" 
+                              accept="image/*"
+                              onChange={handleFileChange}
+                            />
+                          </div>
+                        </motion.div>
+                      </>
+                    )}
+                  </AnimatePresence>
                 </div>
               </div>
 
               {/* Workspace Name */}
-              <div className={`flex flex-col sm:flex-row sm:items-start justify-between pb-8 border-b gap-4 ${divider}`}>
-                <div className="flex-1">
+              <div className={`flex flex-col sm:flex-row sm:items-start pb-8 border-b gap-8 ${divider}`}>
+                <div className="w-[280px] flex-shrink-0">
                   <h3 className={`text-[15px] font-bold mb-1 ${mainHeader}`}>Workspace name</h3>
                   <p className={`text-[13px] ${mutedTxt}`}>e.g. your team or company name</p>
                 </div>

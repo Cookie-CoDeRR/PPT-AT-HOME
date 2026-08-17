@@ -171,6 +171,7 @@ export default function HomePage({ onCreateNew, onSelectMode, onShowHistory, onO
   // Dynamic user data for workspace (to be fetched from backend later)
   const [userName, setUserName] = useState("User");
   const [workspaceName, setWorkspaceName] = useState("User's Workspace");
+  const [workspaceLogo, setWorkspaceLogo] = useState(null);
   const workspaceInitials = workspaceName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'U';
 
   // Global hotkey for Cmd+K to open Search Modal
@@ -273,7 +274,11 @@ export default function HomePage({ onCreateNew, onSelectMode, onShowHistory, onO
                   onClick={() => setWorkspaceMenuOpen(!workspaceMenuOpen)}
                   className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm font-semibold transition-colors ${sideLink}`}
                 >
-                  <div className="w-6 h-6 rounded bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center text-white text-[10px] font-bold">{workspaceInitials}</div>
+                  {workspaceLogo ? (
+                    <img src={workspaceLogo} alt="Workspace" className="w-6 h-6 rounded object-cover" />
+                  ) : (
+                    <div className="w-6 h-6 rounded bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center text-white text-[10px] font-bold">{workspaceInitials}</div>
+                  )}
                   <div className="flex-1 flex flex-col text-left overflow-hidden">
                     <span className={`text-xs truncate ${headerTxt}`}>{workspaceName}</span>
                     <span className={`text-[10px] ${mutedTxt}`}>Free</span>
@@ -294,7 +299,11 @@ export default function HomePage({ onCreateNew, onSelectMode, onShowHistory, onO
                       >
                         <div className="p-4 flex flex-col gap-4">
                           <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">{workspaceInitials}</div>
+                            {workspaceLogo ? (
+                              <img src={workspaceLogo} alt="Workspace" className="w-10 h-10 rounded-full object-cover flex-shrink-0 border border-gray-200" />
+                            ) : (
+                              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">{workspaceInitials}</div>
+                            )}
                             <div className="flex-1 flex flex-col">
                               <span className={`font-medium text-[15px] ${headerTxt}`}>{workspaceName}</span>
                               <span className={`text-xs ${mutedTxt}`}>Free · 1 member</span>
@@ -399,7 +408,9 @@ export default function HomePage({ onCreateNew, onSelectMode, onShowHistory, onO
             darkMode={darkMode} 
             workspaceName={workspaceName} 
             workspaceInitials={workspaceInitials} 
+            workspaceLogo={workspaceLogo}
             onUpdateWorkspaceName={setWorkspaceName}
+            onUpdateWorkspaceLogo={setWorkspaceLogo}
           />
         ) : activeNav === 'shared' ? (
           <div className="flex flex-col h-full overflow-y-auto">
